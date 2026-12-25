@@ -1,217 +1,268 @@
-// ============================================================
-// script.js — вся логика сайта: тема, карусели, корзина, поиск
-// ============================================================
+// ===== Косметон: script.js =====
 
-// ---------- ТЁМНАЯ / СВЕТЛАЯ ТЕМА ----------
-const themeBtn = document.getElementById("theme-btn");
-
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
-  localStorage.setItem("theme", theme); // тема запоминается между визитами
+// --- Утилиты ---
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function store(key, val) {
+  if (val === undefined) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+  }
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
-const savedTheme = localStorage.getItem("theme") ||
-  (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-applyTheme(savedTheme);
+// --- Состояние ---
+var CART_KEY = 'auracare_cart';
+var FAV_KEY = 'auracare_favs';
+var cart = store(CART_KEY) || [];
+var favs = store(FAV_KEY) || [];
 
-themeBtn.addEventListener("click", () => {
-  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-});
+// ===== 1. Панели: бургер и корзина =====
+var overlay = $('#overlay');
+var burgerPanel = $('#burger-panel');
+var cartPanel = $('#cart-panel');
 
-// ---------- КНОПКА «НАВЕРХ» ----------
-document.getElementById("top-btn").addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-// ---------- ВЫЕЗЖАЮЩИЕ ПАНЕЛИ (бургер и корзина) ----------
-const overlay = document.getElementById("overlay");
-const burgerPanel = document.getElementById("burger-panel");
-const cartPanel = document.getElementById("cart-panel");
-
-function openPanel(panel) {
-  panel.classList.add("open");
-  panel.setAttribute("aria-hidden", "false");
-  overlay.classList.add("show");
+function openPanel(p) {
+  if (!p) return;
+  p.classList.add('open');
+  p.setAttribute('aria-hidden', 'false');
+  if (overlay) overlay.classList.add('show');
 }
 function closePanels() {
-  [burgerPanel, cartPanel].forEach((p) => p.classList.remove("open"));
-  [burgerPanel, cartPanel].forEach((p) => p.setAttribute("aria-hidden", "true"));
-  overlay.classList.remove("show");
+  [burgerPanel, cartPanel].forEach(function (p) {
+    if (!p) return;
+    p.classList.remove('open');
+    p.setAttribute('aria-hidden', 'true');
+  });
+  if (overlay) overlay.classList.remove('show');
 }
+if ($('#burger-btn')) {
+  $('#burger-btn').addEventListener('click', function () {
+    if (burgerPanel.classList.contains('open')) closePanels();
+    else { closePanels(); openPanel(burgerPanel); }
+  });
+}
+if ($('#cart-open-btn')) {
+  $('#cart-open-btn').addEventListener('click', function () {
+    if (cartPanel.classList.contains('open')) closePanels();
+    else { closePanels(); openPanel(cartPanel); renderCart(); }
+  });
+}
+if (overlay) overlay.addEventListener('click', closePanels);
+$$('[data-close-panel]').forEach(function (btn) {
+  btn.addEventListener('click', closePanels);
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closePanels();
+});
 
-document.getElementById("burger-btn").addEventListener("click", () => {
-  closePanels(); // если открыта корзина — закрываем её
-  openPanel(burgerPanel);
-});
-document.getElementById("cart-open-btn").addEventListener("click", () => {
-  closePanels();
-  openPanel(cartPanel);
-});
-overlay.addEventListener("click", closePanels);
-document.querySelectorAll("[data-close-panel]").forEach((btn) => {
-  btn.addEventListener("click", closePanels);
-});
-
-// ---------- АККОРДЕОН КАТАЛОГА В БУРГЕР-МЕНЮ ----------
-document.querySelectorAll(".cat-toggle").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    btn.parentElement.classList.toggle("open");
+// ===== 2. Аккордеон каталога =====
+$$('.cat-toggle').forEach(function (t) {
+  t.addEventListener('click', function () {
+    t.parentElement.classList.toggle('open');
   });
 });
 
-// ---------- УНИВЕРСАЛЬНАЯ КАРУСЕЛЬ ----------
-// Работает для героя и отзывов: находит контейнер и вешает стрелки + точки.
-function initCarousel(carousel, { interval = 0 } = {}) {
-  const track = carousel.querySelector(".carousel-track");
-  const slides = track.children;
-  const arrows = carousel.querySelectorAll(".car-arrow");
-  let index = 0;
-  let timer = null;
-
-  // Точки делаем только там, где есть отдельный контейнер для них
-  const dotsBox = carousel.querySelector(".car-dots");
-  if (dotsBox) {
-    for (let i = 0; i < slides.length; i++) {
-      const dot = document.createElement("button");
-      dot.setAttribute("aria-label", "Слайд " + (i + 1));
-      dot.addEventListener("click", () => { show(i); restart(); });
-      dotsBox.appendChild(dot);
-    }
+// ===== 3. Карусель на первом экране =====
+(function () {
+  var track = $('#hero-track');
+  if (!track) return;
+  var slides = track.children.length;
+  var idx = 0;
+  var dotsBox = $('#hero-dots');
+  for (var i = 0; i < slides; i++) {
+    var d = document.createElement('button');
+    d.className = 'car-dot';
+    d.setAttribute('aria-label', 'Слайд ' + (i + 1));
+    (function (n) {
+      d.addEventListener('click', function () { go(n); resetTimer(); });
+    })(i);
+    if (dotsBox) dotsBox.appendChild(d);
   }
-
-  function show(i) {
-    index = (i + slides.length) % slides.length;
-    track.style.transform = "translateX(-" + index * 100 + "%)";
-    if (dotsBox) {
-      [...dotsBox.children].forEach((d, j) => d.classList.toggle("active", j === index));
-    }
+  var dots = dotsBox ? dotsBox.children : [];
+  function go(n) {
+    idx = (n + slides) % slides;
+    track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+    for (var j = 0; j < dots.length; j++) dots[j].classList.toggle('active', j === idx);
   }
-
-  function restart() {
-    if (timer) clearInterval(timer);
-    if (interval > 0) timer = setInterval(() => show(index + 1), interval);
+  var prev = $('[data-hero-prev]');
+  var next = $('[data-hero-next]');
+  if (prev) prev.addEventListener('click', function () { go(idx - 1); resetTimer(); });
+  if (next) next.addEventListener('click', function () { go(idx + 1); resetTimer(); });
+  var timer = setInterval(function () { go(idx + 1); }, 6000);
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(function () { go(idx + 1); }, 6000);
   }
+  go(0);
+})();
 
-  arrows.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const dir = btn.hasAttribute("data-hero-next") || btn.hasAttribute("data-reviews-next") ? 1 : -1;
-      show(index + dir);
-      restart();
-    });
-  });
-
-  show(0);
-  restart();
-}
-
-initCarousel(document.getElementById("hero-carousel"), { interval: 5000 });
-initCarousel(document.getElementById("reviews-carousel"));
-
-// ---------- КОРЗИНА ----------
-// Товары хранятся в массиве объектов {name, price, qty}
-const cart = [];
-
-const cartCount = document.getElementById("cart-count");
-const cartItemsBox = document.getElementById("cart-items");
-const cartTotalEl = document.getElementById("cart-total");
-const cartEmptyEl = document.getElementById("cart-empty");
-const cartTotalRow = document.getElementById("cart-total-row");
-const checkoutBtn = document.getElementById("checkout-btn");
-
-function formatPrice(n) {
-  return n.toLocaleString("ru-RU") + " ₽";
-}
+// ===== 4. Корзина =====
+var itemsBox = $('#cart-items');
+var totalCount = $('#cart-count');
+var totalSum = $('#cart-total');
 
 function renderCart() {
-  // Счётчик в шапке
-  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-  cartCount.textContent = totalQty;
-  cartCount.classList.remove("bump");
-  void cartCount.offsetWidth; // перезапуск CSS-анимации
-  cartCount.classList.add("bump");
-
-  // Содержимое панели
-  cartItemsBox.innerHTML = "";
-  if (cart.length === 0) {
-    cartItemsBox.appendChild(cartEmptyEl);
-    cartEmptyEl.hidden = false;
-    cartTotalRow.hidden = true;
-    checkoutBtn.hidden = true;
-    return;
+  if (!itemsBox) return;
+  if (!cart.length) {
+    itemsBox.innerHTML = '<p class="cart-empty">Пока пусто 🛒<br>Добавьте что-нибудь из бестселлеров!</p>';
+  } else {
+    itemsBox.innerHTML = cart.map(function (it, i) {
+      return '<div class="cart-item" data-i="' + i + '">'
+        + '<div class="cart-item__info"><b>' + escHtml(it.name) + '</b><br>'
+        + '<small>' + it.price.toLocaleString('ru-RU') + ' ₽</small></div>'
+        + '<div class="cart-item__ctrl">'
+        + '<button class="qty-btn" data-act="minus" aria-label="Меньше">−</button>'
+        + '<span>' + it.qty + '</span>'
+        + '<button class="qty-btn" data-act="plus" aria-label="Больше">+</button>'
+        + '<button class="del-btn" data-act="del" aria-label="Удалить">✕</button>'
+        + '</div></div>';
+    }).join('');
   }
-  cartEmptyEl.hidden = true;
-  cartTotalRow.hidden = false;
-  checkoutBtn.hidden = false;
-
-  cart.forEach((item, i) => {
-    const row = document.createElement("div");
-    row.className = "cart-item";
-    row.innerHTML =
-      "<span>" + item.name + " × " + item.qty + "</span>" +
-      "<span>" + formatPrice(item.price * item.qty) + "</span>" +
-      "<button aria-label='Убрать'>✕</button>";
-    row.querySelector("button").addEventListener("click", () => {
-      cart.splice(i, 1);
-      renderCart();
-    });
-    cartItemsBox.appendChild(row);
-  });
-
-  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  cartTotalEl.textContent = formatPrice(total);
+  var n = 0, s = 0;
+  cart.forEach(function (it) { n += it.qty; s += it.qty * it.price; });
+  if (totalCount) totalCount.textContent = n;
+  if (totalSum) totalSum.textContent = s.toLocaleString('ru-RU') + ' ₽';
+  store(CART_KEY, cart);
 }
 
-// Все кнопки «В корзину» на странице
-document.querySelectorAll(".add-to-cart").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const card = btn.closest(".product");
-    const name = card.querySelector("h3").textContent;
-    const price = parseInt(card.querySelector(".product-row strong").textContent.replace(/\D/g, ""), 10);
-    const existing = cart.find((item) => item.name === name);
-    if (existing) existing.qty += 1; else cart.push({ name, price, qty: 1 });
+if (itemsBox) {
+  itemsBox.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var i = +btn.closest('.cart-item').dataset.i;
+    if (btn.dataset.act === 'plus') cart[i].qty++;
+    if (btn.dataset.act === 'minus') { cart[i].qty--; if (cart[i].qty <= 0) cart.splice(i, 1); }
+    if (btn.dataset.act === 'del') cart.splice(i, 1);
     renderCart();
   });
-});
-
-checkoutBtn.addEventListener("click", () => {
-  alert("Это демо-версия: здесь будет оформление заказа ✨");
-});
-
-renderCart(); // начальное состояние
-
-// ---------- ИЗБРАННОЕ ----------
-document.querySelectorAll(".fav").forEach((btn) => {
-  btn.addEventListener("click", () => btn.classList.toggle("active"));
-});
-
-// ---------- ПОИСК ПО ТОВАРАМ ----------
-const searchInput = document.getElementById("search-input");
-const searchNote = document.getElementById("search-note");
-
-function filterProducts() {
-  const query = searchInput.value.trim().toLowerCase();
-  const cards = document.querySelectorAll(".product");
-  let visible = 0;
-
-  cards.forEach((card) => {
-    const match = !query || card.dataset.name.toLowerCase().includes(query);
-    card.classList.toggle("hidden-by-search", !match);
-    if (match) visible++;
-  });
-
-  // Если пользователь сейчас смотрит на результат поиска — показываем/прячем подсказку
-  searchNote.hidden = !(query && visible === 0);
 }
 
-searchInput.addEventListener("input", filterProducts);
-document.getElementById("search-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  filterProducts();
-  document.getElementById("bestsellers").scrollIntoView({ behavior: "smooth" });
+// Кнопки «В корзину»
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('.add-to-cart');
+  if (!btn) return;
+  var card = btn.closest('.product');
+  if (!card) return;
+  var name = card.querySelector('h3').textContent.trim();
+  var priceEl = card.querySelector('.product-row strong');
+  var price = parseInt(priceEl.textContent.replace(/\D/g, ''), 10) || 0;
+  var found = null;
+  for (var i = 0; i < cart.length; i++) {
+    if (cart[i].name === name) { found = cart[i]; break; }
+  }
+  if (found) found.qty++;
+  else cart.push({ name: name, price: price, qty: 1 });
+  renderCart();
+  if (totalCount) {
+  totalCount.classList.remove('bump');
+  void totalCount.offsetWidth;
+  totalCount.classList.add('bump');
+}
+
+  var old = btn.textContent;
+  btn.textContent = 'Добавлено ✓';
+  btn.disabled = true;
+  setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 900);
 });
 
-// ---------- ВЫБОР ЯЗЫКА (заглушка на будущее) ----------
-document.getElementById("lang-select").addEventListener("change", (e) => {
-  alert("Перевод на «" + e.target.value.toUpperCase() + "» появится позже 🙂");
+// Оформление заказа (демо)
+var checkoutBtn = $('#checkout-btn');
+if (checkoutBtn) {
+  checkoutBtn.addEventListener('click', function () {
+    if (!cart.length) { alert('Корзина пуста 🛒'); return; }
+    alert('Заказ оформлен! Это демо — позже подключим настоящую оплату 🙂');
+    cart = [];
+    renderCart();
+    closePanels();
+  });
+}
+
+function favName(card) { return card.querySelector('h3').textContent.trim(); }
+function paintFavs() {
+  $$('.fav').forEach(function (b) {
+    var card = b.closest('.product');
+    if (!card) return;
+    b.textContent = '♡';
+    b.classList.toggle('active', favs.indexOf(favName(card)) !== -1);
+  });
+}
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('.fav');
+  if (!btn) return;
+  var card = btn.closest('.product');
+  if (!card) return;
+  var name = favName(card);
+  var i = favs.indexOf(name);
+  if (i === -1) favs.push(name); else favs.splice(i, 1);
+  store(FAV_KEY, favs);
+  paintFavs();
 });
+
+
+// ===== 6. Поиск по каталогу =====
+var searchForm = $('#search-form');
+if (searchForm) {
+  searchForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var q = ($('#search-input').value || '').trim().toLowerCase();
+    var grid = $('#product-grid');
+    if (!grid) return;
+    var shown = 0;
+    $$('.product', grid).forEach(function (card) {
+      var hay = (card.dataset.name + ' ' + card.textContent).toLowerCase();
+      var ok = !q || hay.indexOf(q) !== -1;
+      card.classList.toggle('hidden-by-search', !ok);
+      if (ok) shown++;
+    });
+    var note = $('#search-note');
+    if (note) note.hidden = !(q && shown === 0);
+    if (q) {
+      var target = $('#bestsellers');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+
+// ===== 7. Тема =====
+var themeBtn = $('#theme-btn');
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  if (themeBtn) themeBtn.textContent = (t === 'dark') ? '☀️' : '🌙';
+  store('auracare_theme', t);
+}
+if (themeBtn) {
+  themeBtn.addEventListener('click', function () {
+    var cur = document.documentElement.getAttribute('data-theme') || 'light';
+    setTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+  var savedTheme = store('auracare_theme');
+  if (savedTheme) setTheme(savedTheme);
+}
+
+// ===== 8. Кнопка «наверх» =====
+var topBtn = $('#top-btn');
+if (topBtn) {
+  topBtn.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// ===== 9. Выбор языка (пока просто запоминаем) =====
+var langSelect = $('#lang-select');
+if (langSelect) {
+  var savedLang = store('auracare_lang');
+  if (savedLang) langSelect.value = savedLang;
+  langSelect.addEventListener('change', function () {
+    store('auracare_lang', langSelect.value);
+  });
+}
+
+// ===== Старт =====
+renderCart();
+paintFavs();
+

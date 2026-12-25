@@ -7,6 +7,8 @@
   <meta name="description" content="Магазин косметики и ухода: от волос до пяток. Шампуни, кремы, маски, ритуалы.">
   <link rel="stylesheet" href="style.css">
 <style>
+
+     
   /* Первый экран: товары-хиты */
   .hero-slide--wide { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .hero-products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 820px; }
@@ -32,6 +34,7 @@
 </style>
 </head>
 <body>
+
 
   <!-- ================= ШАПКА ================= -->
   <header class="header">
@@ -66,7 +69,7 @@
     </div>
     <nav class="panel-nav">
       <a href="#categories">Каталог товаров</a>
-      <a href="#bestsellers">Бестселлеры</a>
+      <a href="catalog.html">Бестселлеры</a>
       <a href="#collections">Подборки</a>
       <a href="#limited">Лимитированная линия</a>
       <a href="#reviews">Отзывы</a>
@@ -198,7 +201,7 @@
               </div>
             </article>
               </div>
-              <a href="#bestsellers" class="btn">Все популярные</a>
+              <a href="catalog.html" class="btn">Все популярные</a>
             </div>
             <div class="hero-slide hero-slide--wide" style="--g1:#c8e6c9;--g2:#7cb87e;">
               <h2>Хиты покупателей</h2>
@@ -237,7 +240,7 @@
               </div>
             </article>
               </div>
-              <a href="#bestsellers" class="btn">Смотреть каталог</a>
+              <a href="catalog.html" class="btn">Смотреть каталог</a>
             </div>
           </div>
           <button class="car-arrow car-arrow--prev" data-hero-prev aria-label="Назад">‹</button>
@@ -253,93 +256,21 @@
         <h2 class="section-title">Уход по зонам</h2>
         <p class="section-sub">От волос до кончиков пальцев ног — выберите свою зону</p>
         <div class="cat-grid">
-          <a href="#bestsellers" class="cat-tile"><span>💇‍♀️</span>Волосы и голова</a>
-          <a href="#bestsellers" class="cat-tile"><span>✨</span>Лицо</a>
-          <a href="#bestsellers" class="cat-tile"><span>🌸</span>Шея и декольте</a>
-          <a href="#bestsellers" class="cat-tile"><span>👂</span>Уши</a>
-          <a href="#bestsellers" class="cat-tile"><span>🖐</span>Руки</a>
-          <a href="#bestsellers" class="cat-tile"><span>🌿</span>Подмышки</a>
-          <a href="#bestsellers" class="cat-tile"><span>🧖‍♀️</span>Спина и корпус</a>
-          <a href="#bestsellers" class="cat-tile"><span>🕊</span>Интимная зона</a>
-          <a href="#bestsellers" class="cat-tile"><span>🦶</span>Ноги</a>
-          <a href="#bestsellers" class="cat-tile"><span>🛀</span>Ванная и ритуалы</a>
+          <a href="catalog.html" class="cat-tile"><span>💇‍♀️</span>Волосы и голова</a>
+          <a href="catalog.html" class="cat-tile"><span>✨</span>Лицо</a>
+          <a href="catalog.html" class="cat-tile"><span>🌸</span>Шея и декольте</a>
+          <a href="catalog.html" class="cat-tile"><span>👂</span>Уши</a>
+          <a href="catalog.html" class="cat-tile"><span>🖐</span>Руки</a>
+          <a href="catalog.html" class="cat-tile"><span>🌿</span>Подмышки</a>
+          <a href="catalog.html" class="cat-tile"><span>🧖‍♀️</span>Спина и корпус</a>
+          <a href="catalog.html" class="cat-tile"><span>🕊</span>Интимная зона</a>
+          <a href="catalog.html" class="cat-tile"><span>🦶</span>Ноги</a>
+          <a href="catalog.html" class="cat-tile"><span>🛀</span>Ванная и ритуалы</a>
         </div>
       </div>
     </section>
 
-    <!-- ================= БЕСТСЕЛЛЕРЫ ================= -->
-    <section class="section" id="bestsellers">
-      <div class="container">
-        <h2 class="section-title">Бестселлеры</h2>
-        <p class="search-note" id="search-note" hidden>Ничего не нашлось по этому запросу 🤷 Попробуйте другое слово.</p>
-        <div class="product-grid" id="product-grid">
-          <article class="product" data-name="шампунь аюрведа волосы">
-            <button class="fav" aria-label="В избранное">♡</button>
-            <div class="product-img" style="--g1:#f2a5b4;--g2:#c86b85;">💆‍♀️</div>
-            <span class="badge">Must Have</span>
-            <h3>Шампунь «Аюрведа»</h3>
-            <p class="product-sub">Для сухих и окрашенных волос</p>
-            <div class="product-row">
-              <strong>790 ₽</strong>
-              <button class="btn btn--small add-to-cart">В корзину</button>
-            </div>
-          </article>
-          <article class="product" data-name="сыворотка гидробаланс лицо">
-            <button class="fav" aria-label="В избранное">♡</button>
-            <div class="product-img" style="--g1:#b4c8e6;--g2:#6b83c8;">💧</div>
-            <span class="badge">Must Have</span>
-            <h3>Сыворотка «Гидробаланс»</h3>
-            <p class="product-sub">Увлажнение для лица, 30 мл</p>
-            <div class="product-row">
-              <strong>1 290 ₽</strong>
-              <button class="btn btn--small add-to-cart">В корзину</button>
-            </div>
-          </article>
-          <article class="product" data-name="крем для рук плюшевый вечер">
-            <button class="fav" aria-label="В избранное">♡</button>
-            <div class="product-img" style="--g1:#f6d5a8;--g2:#d29a54;">🧴</div>
-            <h3>Крем для рук «Плюшевый вечер»</h3>
-            <p class="product-sub">Питательный, с маслом ши</p>
-            <div class="product-row">
-              <strong>390 ₽</strong>
-              <button class="btn btn--small add-to-cart">В корзину</button>
-            </div>
-          </article>
-          <article class="product" data-name="пенка для умывания нежная лицо очищение">
-            <button class="fav" aria-label="В избранное">♡</button>
-            <div class="product-img" style="--g1:#c8e6c9;--g2:#7cb87e;">🧼</div>
-            <span class="badge">Must Have</span>
-            <h3>Пенка для умывания «Нежная»</h3>
-            <p class="product-sub">Для чувствительной кожи</p>
-            <div class="product-row">
-              <strong>690 ₽</strong>
-              <button class="btn btn--small add-to-cart">В корзину</button>
-            </div>
-          </article>
-          <article class="product" data-name="дезодорант свежесть подмышки">
-            <button class="fav" aria-label="В избранное">♡</button>
-            <div class="product-img" style="--g1:#d9c8e6;--g2:#8f6bc8;">🌿</div>
-            <h3>Дезодорант «Свежесть»</h3>
-            <p class="product-sub">Без спирта и алюминия</p>
-            <div class="product-row">
-              <strong>420 ₽</strong>
-              <button class="btn btn--small add-to-cart">В корзину</button>
-            </div>
-          </article>
-          <article class="product" data-name="крем для пяток мягкий шаг ноги">
-            <button class="fav" aria-label="В избранное">♡</button>
-            <div class="product-img" style="--g1:#e6d3c8;--g2:#c88b6b;">🦶</div>
-            <span class="badge">Must Have</span>
-            <h3>Крем для пяток «Мягкий шаг»</h3>
-            <p class="product-sub">От сухости и трещин</p>
-            <div class="product-row">
-              <strong>480 ₽</strong>
-              <button class="btn btn--small add-to-cart">В корзину</button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    
 
     <!-- ================= ПОДБОРКИ ПО ЗАДАЧАМ ================= -->
     <section class="section section--alt" id="collections">
@@ -446,14 +377,13 @@
         <h4>Мы в соцсетях</h4>
         <a href="#">Telegram </a>
         <a href="#">VK </a>
-        <a href="#">WhatsApp</a>
       </div>
     </div>
     <p class="footer__quote">«Косметика не создаёт красоту — она лишь помогает ей не прятаться»</p>
     <div class="container footer__bottom">
       <div class="footer__contacts">
-        <a href="tel:+79000000000">📞 +7 (900) 000-00-00</a>
-        <a href="mailto:hello@example.ru">✉️ hello@example.ru</a>
+        <a href="tel:+7(914)-434-49-73">📞 +7(914)-434-49-73</a>
+        <a href="shustserega4@gmail.com">✉️ shustserega4@gmail.com</a>
         <label class="lang">🌐 Язык
           <select id="lang-select">
             <option value="ru" selected>RU</option>
