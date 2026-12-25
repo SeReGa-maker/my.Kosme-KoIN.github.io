@@ -10,5 +10,4 @@ var PRODUCTS = [
   { id: "nabor-teplyy-sviter", name: "Набор «Тёплый свитер»", sub: "Крем, скраб и бомбочка в одной коробке", price: 1990, emoji: "🎁", img: "", g1: "#c8b4e6", g2: "#6b5fc8", badge: "Успей взять", badgeType: "limit", zone: "Ванная и ритуалы", hit: false, limited: true },
   { id: "skrab-klyukva", name: "Скраб «Клюква и сахар»", sub: "Мягкое обновление для тела", price: 560, emoji: "🍒", img: "", g1: "#e6b4b4", g2: "#c85f5f", badge: "Успей взять", badgeType: "limit", zone: "Спина и корпус", hit: false, limited: true },
   { id: "bombotka-siyaanie", name: "Бомбочка «Северное сияние»", sub: "Искры и ваниль в горячей воде", price: 340, emoji: "❄️", img: "", g1: "#b4e6dd", g2: "#4fa8a0", badge: "Успей взять", badgeType: "limit", zone: "Ванная и ритуалы", hit: false, limited: true },
-  { id: "p1798213650950", name: "Кирилл", sub: "19 лет крутой парень", price: 17500, emoji: "🌸", img: "",  g1: "#343a3d", g2: "#c86b85",  badge: "Good Boy", badgeType: "limit",  zone: "Другое", hit: true, limited: false },
   ];
