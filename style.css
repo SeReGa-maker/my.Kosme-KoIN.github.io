@@ -485,3 +485,32 @@ svg.ic{ fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; 
   *{ animation:none !important; transition:none !important; }
   html{ scroll-behavior:auto; }
 }
+
+
+/* ============ ФИКСЫ ДЛЯ ТЕЛЕФОНОВ ============ */
+/* 1. Никакого пустого места справа: страница никогда не бывает шире экрана.
+   clip не создаёт лишний контейнер прокрутки, поэтому шапка и кнопки не ломаются. */
+html, body{
+  overflow-x:clip;
+  max-width:100%;
+}
+@supports not (overflow:clip){
+  html, body{ overflow-x:hidden; }
+}
+
+/* 2. Пятна-фонари обрезаем внутри их секций — даже если параллакс сдвинул их за край */
+.section, .hero, .footer{
+  overflow-x:clip;
+}
+@supports not (overflow:clip){
+  .section, .hero, .footer{ overflow-x:hidden; }
+}
+
+/* 3. На телефонах фонари — тише и мягче, чтобы не мешали тексту.
+   На компьютере (экран шире 720px) они остаются как были. */
+@media (max-width:720px){
+  .blob{
+    opacity:.18 !important;
+    filter:blur(16px) !important;
+  }
+}
